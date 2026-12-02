@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GENO HUB – Deviens testeur</title>
+<meta name="description" content="Teste GENO HUB en avant-première : laisse ton adresse Gmail pour recevoir le lien de l'app.">
+<style>
+  :root { --bg:#0e1116; --card:#181d25; --line:#272e39; --text:#f2f5f8; --mute:#9aa6b4; --accent:#2cc4c4; --ok:#4ade80; --err:#ff6b6b; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; min-height:100%; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  body { display:flex; justify-content:center; padding:24px 16px 48px; }
+  main { width:100%; max-width:460px; }
+  .logo { width:84px; height:84px; border-radius:24px; margin:12px auto 18px; display:flex; align-items:center; justify-content:center; font-size:42px;
+          background:linear-gradient(135deg,#0b6e78,#2cc4c4); box-shadow:0 10px 30px rgba(44,196,196,.25); }
+  h1 { text-align:center; font-size:28px; margin:0 0 6px; letter-spacing:.3px; }
+  .sub { text-align:center; color:var(--mute); margin:0 0 22px; line-height:1.45; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:20px; }
+  ul.points { list-style:none; padding:0; margin:0 0 18px; display:grid; gap:10px; }
+  ul.points li { display:flex; gap:10px; color:var(--mute); font-size:14.5px; line-height:1.4; }
+  ul.points b { color:var(--text); }
+  label.f { display:block; font-size:13px; color:var(--mute); margin:0 0 6px; }
+  input[type=email] { width:100%; padding:15px 16px; font-size:16px; color:var(--text); background:#10141a; border:1.5px solid var(--line); border-radius:14px; outline:none; }
+  input[type=email]:focus { border-color:var(--accent); }
+  .consent { display:flex; gap:10px; align-items:flex-start; margin:14px 0 4px; font-size:12.5px; color:var(--mute); line-height:1.45; }
+  .consent input { margin-top:3px; accent-color:var(--accent); width:18px; height:18px; flex:none; }
+  .consent a { color:var(--accent); }
+  button { width:100%; margin-top:16px; padding:16px; font-size:16px; font-weight:800; color:#041416; background:var(--accent); border:0; border-radius:999px; cursor:pointer; }
+  button:disabled { opacity:.55; cursor:default; }
+  .msg { margin-top:14px; font-size:14px; line-height:1.45; display:none; }
+  .msg.err { display:block; color:var(--err); }
+  .done { display:none; text-align:center; padding:6px 2px; }
+  .done .big { font-size:46px; }
+  .done h2 { margin:8px 0; font-size:21px; }
+  .done p { color:var(--mute); line-height:1.5; margin:6px 0; }
+  .hp { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
+  footer { text-align:center; color:var(--mute); font-size:12px; margin-top:20px; line-height:1.5; }
+  footer a { color:var(--mute); }
+</style>
+</head>
+<body>
+<main>
+  <div class="logo" aria-hidden="true">📚</div>
+  <h1>GENO HUB</h1>
+  <p class="sub">Ton répertoire de tout ce que tu regardes, lis et joues.<br>Teste l'app en avant-première sur Android.</p>
+
+  <div class="card" id="formCard">
+    <ul class="points">
+      <li>📱 <span><b>Android uniquement</b>, via le Play Store (test fermé).</span></li>
+      <li>✉️ <span>Utilise l'adresse <b>Gmail</b> de ton compte Google du téléphone : c'est elle qui donne accès au test.</span></li>
+      <li>⏳ <span>Je valide ta demande à la main, puis tu reçois le <b>lien de l'app par mail</b>.</span></li>
+    </ul>
+
+    <form id="f" novalidate>
+      <label class="f" for="email">Ton adresse Gmail</label>
+      <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="prenom@gmail.com" required>
+      <input class="hp" type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="consent">
+        <input type="checkbox" id="ok">
+        <span>J'accepte que mon adresse soit utilisée uniquement pour m'envoyer le lien du test de GENO HUB, puis supprimée à la fin du test. <a href="index.html">Politique de confidentialité</a></span>
+      </label>
+      <button id="go" type="submit">Je veux tester l'app</button>
+      <div class="msg" id="err"></div>
+    </form>
+  </div>
+
+  <div class="card done" id="done" role="status" aria-live="polite">
+    <div class="big">✅</div>
+    <h2>Demande bien reçue !</h2>
+    <p>Tu recevras le <b>lien de l'app par mail</b> dès que j'aurai validé ta demande.</p>
+    <p>Pense à regarder tes spams si tu ne vois rien d'ici quelques jours.</p>
+  </div>
+
+  <footer>GENO HUB · Geno Studio<br><a href="index.html">Politique de confidentialité</a></footer>
+</main>
+
+<script>
+/* ===== À CONFIGURER (voir LISEZ-MOI-TESTEURS) =====
+   FORM_URL : l'adresse du Google Form, en terminant par /formResponse
+   ENTRY    : le champ « entry.XXXXXXXX » de la question « Adresse mail »            */
+const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSctsUn5yYjSpkOWJHghOPjB2j7FySV9jh7Z0kN7twvOjMkS1g/formResponse";
+const ENTRY    = "entry.538302187";
+
+const f = document.getElementById("f"), emailEl = document.getElementById("email"),
+      okEl = document.getElementById("ok"), go = document.getElementById("go"),
+      err = document.getElementById("err");
+
+function fail(t) { err.textContent = t; err.className = "msg err"; }
+
+f.addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  err.className = "msg";
+  const email = emailEl.value.trim().toLowerCase();
+  if (document.getElementById("website").value) return;            // anti-robots : on ignore en silence
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail("Cette adresse mail ne semble pas valide.");
+  if (!/@(gmail|googlemail)\.com$/.test(email) &&
+      !confirm("Pour accéder au test, il faut l'adresse de ton compte Google (souvent @gmail.com). Continuer avec cette adresse ?")) return;
+  if (!okEl.checked) return fail("Coche la case pour accepter l'utilisation de ton adresse.");
+  if (FORM_URL.startsWith("COLLE_")) return fail("Le formulaire n'est pas encore configuré.");
+
+  go.disabled = true; go.textContent = "Envoi…";
+  try {
+    const body = new URLSearchParams(); body.append(ENTRY, email);
+    // Google Forms ne renvoie pas d'en-têtes CORS : la réponse est « opaque », mais l'envoi est bien enregistré.
+    await fetch(FORM_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body });
+    document.getElementById("formCard").style.display = "none";
+    document.getElementById("done").style.display = "block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch (e) {
+    fail("Impossible d'envoyer pour le moment. Vérifie ta connexion et réessaie.");
+    go.disabled = false; go.textContent = "Je veux tester l'app";
+  }
+});
+</script>
+</body>
+</html>
